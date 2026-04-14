@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Robotic Hand GUI</title>
+    <style>
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        button {
+            margin: 5px;
+            padding: 10px 20px;
+        }
+
+        input[type=range] {
+            width: 300px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Robotic Hand Controller</h1>
+    <button onclick="connect()">Connect</button>
+
+    <h2>Individual Fingers</h2>
+
+    <div>
+        Index <span id="vI">0</span>°
+        <input type="range" min="0" max="180" oninput="send('I',this.value);vI.innerText=this.value">
+    </div>
+
+    <div>
+        Middle <span id="vM">0</span>°
+        <input type="range" min="0" max="180" oninput="send('M',this.value);vM.innerText=this.value">
+    </div>
+
+    <div>
+        Ring <span id="vR">0</span>°
+        <input type="range" min="0" max="180" oninput="send('R',this.value);vR.innerText=this.value">
+    </div>
+
+    <div>
+        Pinky <span id="vP">0</span>°
+        <input type="range" min="0" max="180" oninput="send('P',this.value);vP.innerText=this.value">
+    </div>
+
+    <div>
+        Thumb Base <span id="vTB">0</span>°
+        <input type="range" min="0" max="180" oninput="send('TB',this.value);vTB.innerText=this.value">
+    </div>
+
+    <div>
+        Thumb Fold <span id="vTF">0</span>°
+        <input type="range" min="0" max="180" oninput="send('TF',this.value);vTF.innerText=this.value">
+    </div>
+
+    <h2>Gestures</h2>
+    <button onclick="cmd('ALL:OPEN')">Open Hand</button>
+    <button onclick="cmd('ALL:CLOSE')">Close Hand</button>
+    <button onclick="cmd('G:1')">Fold 1</button>
+    <button onclick="cmd('G:2')">Fold 2</button>
+    <button onclick="cmd('G:3')">Fold 3</button>
+    <button onclick="cmd('G:4')">Fold 4</button>
+
+    <script>
+        let port, writer;
+
+        async function connect() {
+            port = await navigator.serial.requestPort();
+            await port.open({ baudRate: 9600 });
+            writer = port.writable.getWriter();
+            alert("Connected");
+        }
+
+        function send(f, v) {
+            if (!writer) return;
+            writer.write(new TextEncoder().encode(`${f}:${v}\n`));
+        }
+
+        function cmd(c) {
+            if (!writer) return;
+            writer.write(new TextEncoder().encode(c + "\n"));
+        }
+    </script>
+
+</body>
+
+</html>
